@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Registro de Pólizas Contables — Edición Gótica</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel, Cormorant Garamond, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              DEFAULT: '#0B0A0E',
+              card: '#14121A',
+              elevated: '#1B1823',
+              input: '#0F0D14'
+            },
+            antiqueGold: {
+              DEFAULT: '#C5A059',
+              light: '#DFBE7B',
+              dim: '#8C6D3F'
+            },
+            crimson: {
+              DEFAULT: '#8B1E3F',
+              bright: '#B82952',
+              dark: '#5C1128'
+            },
+            twilight: {
+              DEFAULT: '#4A3563',
+              deep: '#2B1E3D'
+            },
+            gothicEmerald: {
+              DEFAULT: '#1E6B52',
+              bright: '#34A87F'
+            }
+          },
+          fontFamily: {
+            gothic: ['Cinzel', 'Cormorant Garamond', 'serif'],
+            serifEditorial: ['Cormorant Garamond', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0B0A0E;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(74, 53, 99, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(139, 30, 63, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(197, 160, 89, 0.08) 0%, transparent 55%);
+      background-attachment: fixed;
+      color: #E8E4DF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Superficie tipo libro mayor victoriano oscuro */
+    .gothic-panel {
+      background: linear-gradient(180deg, rgba(27, 24, 35, 0.92) 0%, rgba(20, 18, 26, 0.96) 100%);
+      border: 1px solid rgba(197, 160, 89, 0.26);
+      box-shadow: 0 14px 35px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(223, 190, 123, 0.08);
+      position: relative;
+    }
+
+    /* Detalle sutil de esquinas doradas en paneles principales */
+    .gothic-corners::before,
+    .gothic-corners::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: rgba(197, 160, 89, 0.65);
+      pointer-events: none;
+    }
+    .gothic-corners::before {
+      top: 6px;
+      left: 6px;
+      border-top: 1px solid;
+      border-left: 1px solid;
+    }
+    .gothic-corners::after {
+      bottom: 6px;
+      right: 6px;
+      border-bottom: 1px solid;
+      border-right: 1px solid;
+    }
+
+    /* Divisor ornamental con rombo central en oro antiguo */
+    .ornament-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.45), transparent);
+    }
+    .ornament-diamond {
+      width: 7px;
+      height: 7px;
+      background-color: #C5A059;
+      transform: rotate(45deg);
+      box-shadow: 0 0 8px rgba(197, 160, 89, 0.5);
+    }
+
+    /* Inputs y Selects estilo obsidiana con foco dorado */
+    .gothic-input {
+      background-color: #0F0D14;
+      border: 1px solid rgba(197, 160, 89, 0.28);
+      color: #F3EFEA;
+      transition: all 0.2s ease;
+    }
+    .gothic-input::placeholder {
+      color: #6B6475;
+    }
+    .gothic-input:focus {
+      outline: none;
+      border-color: #DFBE7B;
+      box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.2);
+      background-color: #13101A;
+    }
+
+    /* Icono de calendario invertido en modo oscuro */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.82) sepia(0.35) saturate(2.2) hue-rotate(5deg);
+      cursor: pointer;
+    }
+
+    /* Números tabulares alineados para importes contables */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Ocultar flechas de inputs numéricos */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Scrollbar refinado oscuro */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0A0E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E283B;
+      border-radius: 9999px;
+      border: 1px solid rgba(197, 160, 89, 0.25);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4A3563;
+    }
+
+    /* Estilos dedicados para impresión oficial en papel claro/editorial */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #printModalContainer,
+      #printModalContainer * {
+        visibility: visible !important;
+      }
+      #printModalContainer {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        z-index: 99999 !important;
+      }
+      #printModalBox {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#8B1E3F] selection:text-[#DFBE7B]">
+
+  <!-- BARRA SUPERIOR / ENCABEZADO CEREMONIAL -->
+  <header class="bg-[#0E0C13]/95 backdrop-blur-md border-b border-[#C5A059]/30 shadow-2xl sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Identidad del Sistema -->
+      <div class="flex items-center gap-3.5">
+        <div class="bg-gradient-to-br from-[#2B1E3D] to-[#14121A] p-2.5 rounded-xl border border-[#C5A059]/50 shadow-inner">
+          <svg class="w-6 h-6 text-[#DFBE7B]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-gothic text-lg sm:text-xl font-bold tracking-wider text-[#DFBE7B] uppercase">
+            Registro de Pólizas Contables
+          </h1>
+          <p class="text-xs text-[#9E97A8] tracking-wide">
+            Libro Mayor &bull; Control de Partida Doble (NIF / SAT)
+          </p>
+        </div>
+      </div>
+
+      <!-- Datos Configurables de la Empresa -->
+      <div class="flex flex-wrap items-center gap-3 bg-[#14121A] px-3.5 py-2 rounded-xl border border-[#C5A059]/30 shadow-inner">
+        <div class="text-xs">
+          <span class="text-[#8E8799] uppercase tracking-wider text-[10px] block">Entidad / Razón Social</span>
+          <span id="headerCompanyName" class="font-semibold text-[#F3EFEA]">EMPRESA EJEMPLO S.A. DE C.V.</span>
+        </div>
+        <span class="text-[#C5A059]/30 mx-0.5">&#9830;</span>
+        <div class="text-xs">
+          <span class="text-[#8E8799] uppercase tracking-wider text-[10px] block">RFC</span>
+          <span id="headerCompanyRfc" class="font-mono font-semibold text-[#DFBE7B]">EEJ260101ABC</span>
+        </div>
+        <button onclick="openCompanyModal()" title="Editar datos de la entidad" class="ml-1.5 p-1.5 rounded-lg bg-[#1B1823] hover:bg-[#4A3563]/60 border border-[#C5A059]/30 text-[#DFBE7B] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓN PRINCIPAL POR PESTAÑAS -->
+    <div class="bg-[#0B0A0E]/90 border-t border-[#C5A059]/20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 overflow-x-auto">
+        <button id="tab-captura" onclick="switchTab('captura')" class="tab-btn px-4 py-3 text-xs sm:text-sm font-gothic font-semibold tracking-wider uppercase border-b-2 border-[#C5A059] text-[#DFBE7B] flex items-center gap-2 whitespace-nowrap transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Nueva Póliza
+        </button>
+        <button id="tab-historial" onclick="switchTab('historial')" class="tab-btn px-4 py-3 text-xs sm:text-sm font-gothic font-semibold tracking-wider uppercase border-b-2 border-transparent text-[#9E97A8] hover:text-[#DFBE7B] flex items-center gap-2 whitespace-nowrap transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+          </svg>
+          Historial de Pólizas
+          <span id="badgeCountPolizas" class="ml-1 px-2 py-0.5 text-xs font-mono rounded-full bg-[#8B1E3F]/60 border border-[#C5A059]/40 text-[#DFBE7B]">0</span>
+        </button>
+        <button id="tab-catalogo" onclick="switchTab('catalogo')" class="tab-btn px-4 py-3 text-xs sm:text-sm font-gothic font-semibold tracking-wider uppercase border-b-2 border-transparent text-[#9E97A8] hover:text-[#DFBE7B] flex items-center gap-2 whitespace-nowrap transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          Catálogo de Cuentas
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES / ALERTAS FLOTANTES -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: CAPTURA DE PÓLIZA (NUEVA / EDICIÓN BORRADOR)    -->
+    <!-- ========================================================= -->
+    <section id="view-captura" class="space-y-6">
+
+      <!-- Barra de Plantillas Rápidas y Estado de Edición -->
+      <div class="gothic-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 id="formTitle" class="font-gothic text-base sm:text-lg font-bold text-[#DFBE7B] tracking-wide">
+              Captura de Nueva Póliza Contable
+            </h2>
+            <span id="editingBadge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#C5A059]/20 border border-[#C5A059] text-[#DFBE7B]">
+              Editando Borrador
+            </span>
+          </div>
+          <p class="text-xs text-[#9E97A8] mt-0.5">Asienta el encabezado maestro y registra las partidas bajo el rigor de la partida doble.</p>
+        </div>
+
+        <!-- Plantillas rápidas -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-[#8E8799] mr-1">Plantillas:</span>
+          <button type="button" onclick="loadTemplate('VENTA_CREDITO')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#1B1823] hover:bg-[#4A3563]/60 text-[#E8E4DF] hover:text-[#DFBE7B] border border-[#C5A059]/30 transition">
+            Venta a Crédito + IVA
+          </button>
+          <button type="button" onclick="loadTemplate('COBRO_FACTURA')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#1B1823] hover:bg-[#1E6B52]/50 text-[#E8E4DF] hover:text-[#DFBE7B] border border-[#C5A059]/30 transition">
+            Cobro Factura (Ingreso)
+          </button>
+          <button type="button" onclick="loadTemplate('PAGO_PROVEEDOR')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#1B1823] hover:bg-[#8B1E3F]/50 text-[#E8E4DF] hover:text-[#DFBE7B] border border-[#C5A059]/30 transition">
+            Pago Proveedor (Egreso)
+          </button>
+          <button type="button" onclick="resetForm()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#8B1E3F]/30 hover:bg-[#8B1E3F]/60 text-[#F3B6C6] border border-[#B82952]/50 transition">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- BLOQUE A: ENCABEZADO DE LA PÓLIZA (DATOS MAESTROS) -->
+      <div class="gothic-panel gothic-corners rounded-2xl overflow-hidden">
+        <div class="bg-[#1B1823]/90 border-b border-[#C5A059]/25 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-gothic text-xs sm:text-sm font-bold text-[#DFBE7B] uppercase tracking-widest flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#8B1E3F] border border-[#C5A059] text-[#DFBE7B] font-mono text-xs flex items-center justify-center shadow">I</span>
+            Encabezado de la Póliza (Datos Maestros)
+          </h3>
+          <span id="polizaTypeDesc" class="text-xs font-medium text-[#DFBE7B] bg-[#4A3563]/45 border border-[#C5A059]/30 px-3 py-1 rounded-full">
+            Entradas reales de dinero (caja o bancos)
+          </span>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- Selector Visual de Tipo de Póliza (Sellos / Emblemas) -->
+          <div>
+            <label class="block text-xs font-semibold text-[#B5AEBE] uppercase tracking-wider mb-2.5">Clasificación de Póliza *</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="policyTypeSelector">
+              <button type="button" data-type="ING" onclick="selectPolicyType('ING')" class="type-card text-left p-3.5 rounded-xl border-2 border-[#C5A059] bg-[#8B1E3F]/20 shadow-md transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#8B1E3F] border border-[#C5A059]/60 text-[#DFBE7B]">ING</span>
+                  <span class="w-2 h-2 rounded-full bg-[#DFBE7B]"></span>
+                </div>
+                <div class="mt-2 font-gothic font-bold text-sm text-[#F3EFEA]">Ingresos</div>
+                <div class="text-[11px] text-[#9E97A8]">Entradas de flujo</div>
+              </button>
+
+              <button type="button" data-type="EGR" onclick="selectPolicyType('EGR')" class="type-card text-left p-3.5 rounded-xl border border-[#C5A059]/25 hover:border-[#C5A059]/60 bg-[#0F0D14]/80 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#2B1E3D] border border-[#C5A059]/30 text-[#B5AEBE]">EGR</span>
+                </div>
+                <div class="mt-2 font-gothic font-bold text-sm text-[#E8E4DF]">Egresos</div>
+                <div class="text-[11px] text-[#8E8799]">Salidas / Transferencias</div>
+              </button>
+
+              <button type="button" data-type="DIA" onclick="selectPolicyType('DIA')" class="type-card text-left p-3.5 rounded-xl border border-[#C5A059]/25 hover:border-[#C5A059]/60 bg-[#0F0D14]/80 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#2B1E3D] border border-[#C5A059]/30 text-[#B5AEBE]">DIA</span>
+                </div>
+                <div class="mt-2 font-gothic font-bold text-sm text-[#E8E4DF]">Diario</div>
+                <div class="text-[11px] text-[#8E8799]">Operaciones sin flujo</div>
+              </button>
+
+              <button type="button" data-type="CHQ" onclick="selectPolicyType('CHQ')" class="type-card text-left p-3.5 rounded-xl border border-[#C5A059]/25 hover:border-[#C5A059]/60 bg-[#0F0D14]/80 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#2B1E3D] border border-[#C5A059]/30 text-[#B5AEBE]">CHQ</span>
+                </div>
+                <div class="mt-2 font-gothic font-bold text-sm text-[#E8E4DF]">Cheque</div>
+                <div class="text-[11px] text-[#8E8799]">Cheque nominativo</div>
+              </button>
+
+              <button type="button" data-type="APE" onclick="selectPolicyType('APE')" class="type-card text-left p-3.5 rounded-xl border border-[#C5A059]/25 hover:border-[#C5A059]/60 bg-[#0F0D14]/80 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#2B1E3D] border border-[#C5A059]/30 text-[#B5AEBE]">APE</span>
+                </div>
+                <div class="mt-2 font-gothic font-bold text-sm text-[#E8E4DF]">Apertura / Cierre</div>
+                <div class="text-[11px] text-[#8E8799]">Saldos ejercicio</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Campos Principales del Encabezado -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="inputFolio" class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Folio Consecutivo *</label>
+              <input type="text" id="inputFolio" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm font-mono font-semibold text-[#DFBE7B]" placeholder="ING-11-0001" />
+            </div>
+
+            <div>
+              <label for="inputFecha" class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Fecha de Operación *</label>
+              <input type="date" id="inputFecha" onchange="onFechaChange()" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="inputConcepto" class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Concepto General de la Póliza *</label>
+              <input type="text" id="inputConcepto" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" placeholder="Ej. Cobro de factura F-104 cliente Comercializadora Sur" />
+            </div>
+          </div>
+
+          <!-- Sección Condicional Dinámica: Datos Bancarios / Pago (ING, EGR, CHQ) -->
+          <div id="bankDetailsSection" class="bg-[#0F0D14]/90 rounded-xl border border-[#C5A059]/25 p-4 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="font-gothic text-xs font-bold text-[#DFBE7B] uppercase tracking-wider flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#C5A059]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                </svg>
+                Datos Bancarios y de Pago / Cobro
+              </h4>
+              <span id="bankRequiredHint" class="text-[11px] text-[#9E97A8]">Aplica para pólizas con flujo de efectivo</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div>
+                <label for="inputBanco" class="block text-xs font-medium text-[#9E97A8] mb-1">Banco Origen / Destino</label>
+                <input type="text" id="inputBanco" class="gothic-input w-full rounded-xl px-3 py-2 text-sm" placeholder="Ej. BBVA México / Banorte" />
+              </div>
+              <div>
+                <label for="inputCuentaBanco" class="block text-xs font-medium text-[#9E97A8] mb-1">Cuenta Bancaria / CLABE</label>
+                <input type="text" id="inputCuentaBanco" class="gothic-input w-full rounded-xl px-3 py-2 text-sm font-mono" placeholder="Ej. 012180001234567890" />
+              </div>
+              <div>
+                <label for="inputRefPago" class="block text-xs font-medium text-[#9E97A8] mb-1">Referencia / No. de Cheque <span id="reqChequeStar" class="text-[#F43F5E] hidden">*</span></label>
+                <input type="text" id="inputRefPago" class="gothic-input w-full rounded-xl px-3 py-2 text-sm font-mono" placeholder="Ej. SPEI-88412 / CHQ-0045" />
+              </div>
+              <div>
+                <label for="inputBeneficiario" class="block text-xs font-medium text-[#9E97A8] mb-1">Beneficiario / Pagador <span id="reqBenefStar" class="text-[#F43F5E] hidden">*</span></label>
+                <input type="text" id="inputBeneficiario" class="gothic-input w-full rounded-xl px-3 py-2 text-sm" placeholder="Nombre del tercero" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divisor Ornamental -->
+      <div class="ornament-divider px-6">
+        <span class="ornament-diamond"></span>
+      </div>
+
+      <!-- BLOQUE B: CUERPO DE MOVIMIENTOS (ASIENTOS CONTABLES / DETALLE) -->
+      <div class="gothic-panel gothic-corners rounded-2xl overflow-hidden">
+        <div class="bg-[#1B1823]/90 border-b border-[#C5A059]/25 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-gothic text-xs sm:text-sm font-bold text-[#DFBE7B] uppercase tracking-widest flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#8B1E3F] border border-[#C5A059] text-[#DFBE7B] font-mono text-xs flex items-center justify-center shadow">II</span>
+            Cuerpo de Movimientos (Asientos Contables)
+          </h3>
+          <button type="button" onclick="addMovementRow()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#2B1E3D] to-[#4A3563] hover:from-[#4A3563] hover:to-[#5C437A] text-[#DFBE7B] border border-[#C5A059]/50 text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Agregar Movimiento
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[840px]">
+            <thead>
+              <tr class="bg-[#0F0D14] border-b border-[#C5A059]/30 text-[11px] font-gothic font-bold text-[#DFBE7B] uppercase tracking-wider">
+                <th class="py-3.5 px-3 w-12 text-center">#</th>
+                <th class="py-3.5 px-3 w-72">Cuenta Contable (Detalle) *</th>
+                <th class="py-3.5 px-3">Concepto Específico</th>
+                <th class="py-3.5 px-3 w-36">Ref. / UUID</th>
+                <th class="py-3.5 px-3 w-36 text-right">Cargo (Debe $)</th>
+                <th class="py-3.5 px-3 w-36 text-right">Abono (Haber $)</th>
+                <th class="py-3.5 px-3 w-12 text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="movementsTableBody" class="divide-y divide-[#C5A059]/15 text-sm">
+              <!-- Filas generadas dinámicamente por JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Barra rápida inferior para añadir movimiento -->
+        <div class="bg-[#0F0D14]/80 px-5 py-2.5 border-t border-[#C5A059]/20 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9E97A8]">
+          <span>Nota: Al registrar un monto en <strong class="text-[#DFBE7B]">Cargo</strong>, el <strong class="text-[#DFBE7B]">Abono</strong> de esa partida se anula automáticamente a 0.00.</span>
+          <button type="button" onclick="addMovementRow()" class="text-[#DFBE7B] font-semibold hover:underline">+ Añadir otra partida</button>
+        </div>
+      </div>
+
+      <!-- Divisor Ornamental -->
+      <div class="ornament-divider px-6">
+        <span class="ornament-diamond"></span>
+      </div>
+
+      <!-- BLOQUE C: PIE DE PÓLIZA (SUMAS IGUALES, VALIDACIONES EN VIVO Y CONTROL) -->
+      <div class="gothic-panel gothic-corners rounded-2xl overflow-hidden">
+        <div class="bg-[#1B1823]/90 border-b border-[#C5A059]/25 px-5 py-3.5">
+          <h3 class="font-gothic text-xs sm:text-sm font-bold text-[#DFBE7B] uppercase tracking-widest flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#8B1E3F] border border-[#C5A059] text-[#DFBE7B] font-mono text-xs flex items-center justify-center shadow">III</span>
+            Pie de Póliza: Sumas Iguales y Control de Auditoría
+          </h3>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-6">
+          <!-- Panel Resumen de Partida Doble en Tiempo Real -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
+            <div class="bg-[#0F0D14] rounded-xl p-4 border border-[#C5A059]/30 shadow-inner">
+              <span class="text-[11px] font-semibold text-[#9E97A8] uppercase tracking-wider">Total Debe (Cargos)</span>
+              <div id="summaryDebe" class="text-xl font-bold text-[#F3EFEA] tabular-nums mt-1.5">$ 0.00</div>
+            </div>
+
+            <div class="bg-[#0F0D14] rounded-xl p-4 border border-[#C5A059]/30 shadow-inner">
+              <span class="text-[11px] font-semibold text-[#9E97A8] uppercase tracking-wider">Total Haber (Abonos)</span>
+              <div id="summaryHaber" class="text-xl font-bold text-[#F3EFEA] tabular-nums mt-1.5">$ 0.00</div>
+            </div>
+
+            <div class="bg-[#0F0D14] rounded-xl p-4 border border-[#C5A059]/30 shadow-inner">
+              <span class="text-[11px] font-semibold text-[#9E97A8] uppercase tracking-wider">Diferencia</span>
+              <div id="summaryDiff" class="text-xl font-bold text-[#DFBE7B] tabular-nums mt-1.5">$ 0.00</div>
+            </div>
+
+            <!-- Indicador Visual de Cuadre -->
+            <div id="balanceStatusCard" class="rounded-xl p-4 border border-[#C5A059]/50 bg-[#C5A059]/10 flex flex-col justify-center">
+              <span class="text-[10px] font-gothic font-bold uppercase tracking-widest text-[#DFBE7B]">Estado Partida Doble</span>
+              <div id="balanceStatusText" class="text-sm font-bold text-[#F3EFEA] mt-1">SIN IMPORTES</div>
+              <span id="balanceStatusSub" class="text-xs text-[#B5AEBE] mt-0.5">Capture cargos y abonos</span>
+            </div>
+          </div>
+
+          <!-- Firmas / Control de Auditoría -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#C5A059]/20">
+            <div>
+              <label for="inputElaboro" class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Elaboró</label>
+              <input type="text" id="inputElaboro" value="Auxiliar Contable" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="inputReviso" class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Revisó</label>
+              <input type="text" id="inputReviso" value="Contador General" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="inputAutorizo" class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Autorizó</label>
+              <input type="text" id="inputAutorizo" value="Gerencia Administrativa" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-[#C5A059]/20">
+            <button type="button" onclick="savePoliza('BORRADOR')" class="px-5 py-2.5 rounded-xl border border-[#C5A059]/45 bg-[#1B1823] hover:bg-[#2B1E3D] text-[#DFBE7B] text-sm font-semibold transition flex items-center justify-center gap-2 shadow">
+              <svg class="w-4 h-4 text-[#C5A059]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              Guardar como Borrador
+            </button>
+
+            <button type="button" onclick="savePoliza('APLICADA')" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#8B1E3F] to-[#B82952] hover:from-[#9E2348] hover:to-[#C9305C] text-[#F3EFEA] border border-[#DFBE7B]/60 text-sm font-gothic font-bold tracking-wider uppercase shadow-lg hover:shadow-[#8B1E3F]/40 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-[#DFBE7B]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Validar y Aplicar Póliza
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: HISTORIAL DE PÓLIZAS E IMPRESIÓN / EXPORTACIÓN -->
+    <!-- ========================================================= -->
+    <section id="view-historial" class="hidden space-y-6">
+      <!-- Encabezado y Botones de Exportación -->
+      <div class="gothic-panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="font-gothic text-lg font-bold text-[#DFBE7B] tracking-wide">Archivo de Pólizas Registradas</h2>
+          <p class="text-xs text-[#9E97A8]">Consulta, filtra, imprime en formato editorial oficial o respalda tus pólizas contables.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl border border-[#C5A059]/35 bg-[#1B1823] hover:bg-[#2B1E3D] text-[#E8E4DF] hover:text-[#DFBE7B] text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-[#34A87F]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Exportar CSV (Excel)
+          </button>
+          <button onclick="exportJSON()" class="px-3.5 py-2 rounded-xl border border-[#C5A059]/35 bg-[#1B1823] hover:bg-[#2B1E3D] text-[#E8E4DF] hover:text-[#DFBE7B] text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-[#DFBE7B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Respaldar JSON
+          </button>
+          <button onclick="switchTab('captura')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B1E3F] to-[#B82952] text-white border border-[#DFBE7B]/50 text-xs font-gothic font-bold tracking-wider uppercase shadow transition">
+            + Nueva Póliza
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros -->
+      <div class="gothic-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Buscar por Folio o Concepto</label>
+          <input type="text" id="filterSearch" oninput="renderHistoryTable()" placeholder="Ej. DIA-11-0001 o Factura..." class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Filtrar por Tipo de Póliza</label>
+          <select id="filterType" onchange="renderHistoryTable()" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm">
+            <option value="ALL">Todos los tipos</option>
+            <option value="ING">ING - Ingresos</option>
+            <option value="EGR">EGR - Egresos</option>
+            <option value="DIA">DIA - Diario</option>
+            <option value="CHQ">CHQ - Cheque</option>
+            <option value="APE">APE - Apertura / Cierre</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#B5AEBE] mb-1.5">Filtrar por Estatus</label>
+          <select id="filterStatus" onchange="renderHistoryTable()" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm">
+            <option value="ALL">Todos los estatus</option>
+            <option value="APLICADA">Aplicada</option>
+            <option value="BORRADOR">Borrador</option>
+            <option value="CANCELADA">Cancelada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabla de Pólizas -->
+      <div class="gothic-panel rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[880px]">
+            <thead>
+              <tr class="bg-[#0F0D14] border-b border-[#C5A059]/30 text-[11px] font-gothic font-bold text-[#DFBE7B] uppercase tracking-wider">
+                <th class="py-3.5 px-4">Folio</th>
+                <th class="py-3.5 px-4">Tipo</th>
+                <th class="py-3.5 px-4">Fecha</th>
+                <th class="py-3.5 px-4">Concepto General</th>
+                <th class="py-3.5 px-4 text-right">Total Debe</th>
+                <th class="py-3.5 px-4 text-right">Total Haber</th>
+                <th class="py-3.5 px-4 text-center">Estatus</th>
+                <th class="py-3.5 px-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-[#C5A059]/15 text-sm">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: CATÁLOGO DE CUENTAS CONTABLES                  -->
+    <!-- ========================================================= -->
+    <section id="view-catalogo" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Formulario para Alta de Nueva Cuenta Contable -->
+        <div class="gothic-panel gothic-corners rounded-2xl p-5 h-fit">
+          <h2 class="font-gothic text-base font-bold text-[#DFBE7B] mb-1">Agregar Cuenta de Detalle</h2>
+          <p class="text-xs text-[#9E97A8] mb-4">Registra nuevas subcuentas para emplearlas en el cuerpo de movimientos de tus pólizas.</p>
+
+          <form onsubmit="addNewAccount(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-[#B5AEBE] mb-1">Código Contable (SAT) *</label>
+              <input type="text" id="accCodigo" required placeholder="Ej. 102.02 o 601.04" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm font-mono text-[#DFBE7B]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[#B5AEBE] mb-1">Nombre de la Cuenta *</label>
+              <input type="text" id="accNombre" required placeholder="Ej. Bancos Extranjeros USD" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#B5AEBE] mb-1">Rubro / Tipo *</label>
+                <select id="accTipo" onchange="autoSetNature()" class="gothic-input w-full rounded-xl px-3 py-2 text-sm">
+                  <option value="ACTIVO">Activo</option>
+                  <option value="PASIVO">Pasivo</option>
+                  <option value="CAPITAL">Capital</option>
+                  <option value="INGRESO">Ingreso</option>
+                  <option value="EGRESO">Egreso</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#B5AEBE] mb-1">Naturaleza *</label>
+                <select id="accNaturaleza" class="gothic-input w-full rounded-xl px-3 py-2 text-sm">
+                  <option value="DEUDORA">Deudora</option>
+                  <option value="ACREEDORA">Acreedora</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#2B1E3D] to-[#4A3563] hover:from-[#4A3563] hover:to-[#5C437A] text-[#DFBE7B] border border-[#C5A059]/50 text-xs font-gothic font-bold uppercase tracking-wider shadow transition">
+              + Registrar en Catálogo
+            </button>
+          </form>
+        </div>
+
+        <!-- Listado del Catálogo de Cuentas -->
+        <div class="lg:col-span-2 gothic-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-[#C5A059]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#1B1823]/90">
+            <div>
+              <h3 class="font-gothic text-sm font-bold text-[#DFBE7B] uppercase tracking-wider">Catálogo de Cuentas Activo</h3>
+              <p class="text-xs text-[#9E97A8]">Cuentas de último nivel habilitadas para cargos y abonos.</p>
+            </div>
+            <input type="text" id="catalogSearch" oninput="renderCatalogTable()" placeholder="Buscar código o nombre..." class="gothic-input rounded-xl px-3.5 py-1.5 text-sm" />
+          </div>
+
+          <div class="overflow-x-auto max-h-[560px]">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-[#0F0D14] border-b border-[#C5A059]/30 text-[11px] font-gothic font-bold text-[#DFBE7B] uppercase">
+                <tr>
+                  <th class="py-3 px-4">Código</th>
+                  <th class="py-3 px-4">Nombre de la Cuenta</th>
+                  <th class="py-3 px-4">Tipo</th>
+                  <th class="py-3 px-4">Naturaleza</th>
+                </tr>
+              </thead>
+              <tbody id="catalogTableBody" class="divide-y divide-[#C5A059]/15 text-sm">
+                <!-- Filas dinámicas -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: VISTA PREVIA OFICIAL E IMPRESIÓN (PERGAMINO)     -->
+  <!-- ========================================================= -->
+  <div id="printModalContainer" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="printModalBox" class="bg-[#FAF7F0] rounded-2xl shadow-2xl border-2 border-[#C5A059] max-w-4xl w-full my-8 overflow-hidden text-stone-900">
+      <!-- Barra superior del modal (se oculta al imprimir) -->
+      <div class="no-print bg-[#14121A] border-b border-[#C5A059]/40 text-[#DFBE7B] px-6 py-3.5 flex items-center justify-between">
+        <span class="font-gothic font-bold text-xs sm:text-sm tracking-wider uppercase">Formato Editorial Oficial de Póliza Contable</span>
+        <div class="flex items-center gap-2.5">
+          <button onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#8B1E3F] to-[#B82952] hover:from-[#9E2348] hover:to-[#C9305C] border border-[#DFBE7B]/60 text-white text-xs font-bold flex items-center gap-1.5 shadow transition">
+            <svg class="w-4 h-4 text-[#DFBE7B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Imprimir / Guardar PDF
+          </button>
+          <button onclick="closePrintModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#DFBE7B] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Documento Oficial Imprimible (Estética Pergamino Editorial) -->
+      <div id="officialPolizaContent" class="p-6 sm:p-9 text-stone-900 space-y-5 bg-[#FAF7F0]">
+        <!-- Contenido inyectado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: CONFIGURACIÓN DE DATOS DE LA EMPRESA             -->
+  <!-- ========================================================= -->
+  <div id="companyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gothic-panel gothic-corners rounded-2xl max-w-md w-full p-6 space-y-4">
+      <h3 class="font-gothic text-base font-bold text-[#DFBE7B] tracking-wide">Datos de la Entidad Emisora</h3>
+      <p class="text-xs text-[#9E97A8]">Esta información encabezará todas las pólizas contables generadas e impresas.</p>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#B5AEBE] mb-1">Razón Social</label>
+          <input type="text" id="modalCompanyName" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#B5AEBE] mb-1">RFC</label>
+          <input type="text" id="modalCompanyRfc" class="gothic-input w-full rounded-xl px-3.5 py-2 text-sm font-mono uppercase text-[#DFBE7B]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-3 border-t border-[#C5A059]/20">
+        <button onclick="closeCompanyModal()" class="px-4 py-2 rounded-xl border border-[#C5A059]/30 text-xs font-semibold text-[#9E97A8] hover:text-white hover:bg-[#1B1823]">Cancelar</button>
+        <button onclick="saveCompanySettings()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B1E3F] to-[#B82952] border border-[#DFBE7B]/50 text-white text-xs font-semibold">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LÓGICA DE NEGOCIO Y CONTROL CONTABLE (JAVASCRIPT)         -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. CONSTANTES Y CATÁLOGO INICIAL (ESTILO SAT MÉXICO)
+    // ---------------------------------------------------------
+    const STORAGE_KEYS = {
+      COMPANY: 'erp_polizas_company_v1',
+      ACCOUNTS: 'erp_polizas_accounts_v1',
+      POLIZAS: 'erp_polizas_records_v1'
+    };
+
+    const POLICY_TYPES_INFO = {
+      ING: { name: 'Póliza de Ingresos', desc: 'Entradas reales de dinero (caja o bancos)', hasBank: true },
+      EGR: { name: 'Póliza de Egresos', desc: 'Salidas de dinero (transferencias, tarjeta o efectivo)', hasBank: true },
+      DIA: { name: 'Póliza de Diario', desc: 'Operaciones virtuales o internas sin flujo inmediato de efectivo', hasBank: false },
+      CHQ: { name: 'Póliza de Cheque', desc: 'Pagos mediante emisión de cheque nominativo', hasBank: true },
+      APE: { name: 'Póliza de Apertura / Cierre', desc: 'Saldos iniciales o cierre del ejercicio fiscal', hasBank: false }
+    };
+
+    const DEFAULT_ACCOUNTS = [
+      { codigo: '101.01', nombre: 'Caja General', tipo: 'ACTIVO', naturaleza: 'DEUDORA' },
+      { codigo: '102.01', nombre: 'Bancos Nacionales', tipo: 'ACTIVO', naturaleza: 'DEUDORA' },
+      { codigo: '105.01', nombre: 'Clientes Nacionales', tipo: 'ACTIVO', naturaleza: 'DEUDORA' },
+      { codigo: '115.01', nombre: 'Inventario / Almacén', tipo: 'ACTIVO', naturaleza: 'DEUDORA' },
+      { codigo: '118.01', nombre: 'IVA Acreditable Pagado', tipo: 'ACTIVO', naturaleza: 'DEUDORA' },
+      { codigo: '119.01', nombre: 'IVA Pendiente de Acreditar', tipo: 'ACTIVO', naturaleza: 'DEUDORA' },
+      { codigo: '201.01', nombre: 'Proveedores Nacionales', tipo: 'PASIVO', naturaleza: 'ACREEDORA' },
+      { codigo: '205.01', nombre: 'Acreedores Diversos', tipo: 'PASIVO', naturaleza: 'ACREEDORA' },
+      { codigo: '208.01', nombre: 'IVA Trasladado Cobrado', tipo: 'PASIVO', naturaleza: 'ACREEDORA' },
+      { codigo: '209.01', nombre: 'IVA Trasladado no Cobrado', tipo: 'PASIVO', naturaleza: 'ACREEDORA' },
+      { codigo: '301.01', nombre: 'Capital Social', tipo: 'CAPITAL', naturaleza: 'ACREEDORA' },
+      { codigo: '401.01', nombre: 'Ventas y/o Servicios Gravados', tipo: 'INGRESO', naturaleza: 'ACREEDORA' },
+      { codigo: '402.01', nombre: 'Productos Financieros / Intereses', tipo: 'INGRESO', naturaleza: 'ACREEDORA' },
+      { codigo: '501.01', nombre: 'Costo de Ventas', tipo: 'EGRESO', naturaleza: 'DEUDORA' },
+      { codigo: '601.01', nombre: 'Gastos Generales / Operación', tipo: 'EGRESO', naturaleza: 'DEUDORA' },
+      { codigo: '601.02', nombre: 'Sueldos y Salarios', tipo: 'EGRESO', naturaleza: 'DEUDORA' },
+      { codigo: '601.03', nombre: 'Servicios Públicos (Luz, Agua, Internet)', tipo: 'EGRESO', naturaleza: 'DEUDORA' }
+    ];
+
+    // Estado Global de la Aplicación
+    let companyInfo = { nombre: 'EMPRESA EJEMPLO S.A. DE C.V.', rfc: 'EEJ260101ABC' };
+    let accountsCatalog = [];
+    let polizasList = [];
+
+    // Estado del Formulario Actual
+    let currentPolicyType = 'ING';
+    let editingPolizaId = null;
+    let currentMovements = [];
+
+    // ---------------------------------------------------------
+    // 2. INICIALIZACIÓN Y PERSISTENCIA (localStorage)
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      renderCompanyHeader();
+      renderCatalogTable();
+      renderHistoryTable();
+      initNewPolizaForm();
+    });
+
+    function loadAppState() {
+      const savedCompany = localStorage.getItem(STORAGE_KEYS.COMPANY);
+      if (savedCompany) {
+        companyInfo = JSON.parse(savedCompany);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(companyInfo));
+      }
+
+      const savedAccounts = localStorage.getItem(STORAGE_KEYS.ACCOUNTS);
+      if (savedAccounts) {
+        accountsCatalog = JSON.parse(savedAccounts);
+      } else {
+        accountsCatalog = [...DEFAULT_ACCOUNTS];
+        localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accountsCatalog));
+      }
+
+      const savedPolizas = localStorage.getItem(STORAGE_KEYS.POLIZAS);
+      if (savedPolizas) {
+        polizasList = JSON.parse(savedPolizas);
+      } else {
+        const todayStr = getTodayISO();
+        const mm = todayStr.split('-')[1];
+        polizasList = [
+          {
+            id: 'POL-INIT-001',
+            folio: `DIA-${mm}-0001`,
+            tipo: 'DIA',
+            fecha: todayStr,
+            conceptoGeneral: 'Registro de venta de mercancía a crédito según Factura A-450',
+            banco: '',
+            cuentaBanco: '',
+            referenciaPago: '',
+            beneficiario: '',
+            estatus: 'APLICADA',
+            elaboro: 'Auxiliar Contable',
+            reviso: 'Contador General',
+            autorizo: 'Gerencia Administrativa',
+            fechaRegistro: new Date().toISOString(),
+            movimientos: [
+              { cuentaCodigo: '105.01', cuentaNombre: 'Clientes Nacionales', concepto: 'Venta a crédito', referencia: 'Fact. A-450', cargo: 11600.00, abono: 0 },
+              { cuentaCodigo: '401.01', cuentaNombre: 'Ventas y/o Servicios Gravados', concepto: 'Ingreso gravado 16%', referencia: 'Fact. A-450', cargo: 0, abono: 10000.00 },
+              { cuentaCodigo: '209.01', cuentaNombre: 'IVA Trasladado no Cobrado', concepto: 'IVA por trasladar', referencia: 'Fact. A-450', cargo: 0, abono: 1600.00 }
+            ]
+          },
+          {
+            id: 'POL-INIT-002',
+            folio: `ING-${mm}-0001`,
+            tipo: 'ING',
+            fecha: todayStr,
+            conceptoGeneral: 'Cobro parcial de factura A-450 mediante transferencia SPEI',
+            banco: 'BBVA México',
+            cuentaBanco: '012180001928374655',
+            referenciaPago: 'SPEI-992841',
+            beneficiario: 'Comercializadora del Centro S.A.',
+            estatus: 'APLICADA',
+            elaboro: 'Auxiliar Contable',
+            reviso: 'Contador General',
+            autorizo: 'Gerencia Administrativa',
+            fechaRegistro: new Date().toISOString(),
+            movimientos: [
+              { cuentaCodigo: '102.01', cuentaNombre: 'Bancos Nacionales', concepto: 'Depósito transferencia', referencia: 'SPEI-992841', cargo: 5800.00, abono: 0 },
+              { cuentaCodigo: '105.01', cuentaNombre: 'Clientes Nacionales', concepto: 'Abono cliente', referencia: 'Fact. A-450', cargo: 0, abono: 5800.00 },
+              { cuentaCodigo: '209.01', cuentaNombre: 'IVA Trasladado no Cobrado', concepto: 'Cancelación IVA pendiente', referencia: 'Fact. A-450', cargo: 800.00, abono: 0 },
+              { cuentaCodigo: '208.01', cuentaNombre: 'IVA Trasladado Cobrado', concepto: 'IVA efectivamente cobrado', referencia: 'Fact. A-450', cargo: 0, abono: 800.00 }
+            ]
+          }
+        ];
+        localStorage.setItem(STORAGE_KEYS.POLIZAS, JSON.stringify(polizasList));
+      }
+    }
+
+    function persistPolizas() {
+      localStorage.setItem(STORAGE_KEYS.POLIZAS, JSON.stringify(polizasList));
+      updatePolizasBadge();
+    }
+
+    function updatePolizasBadge() {
+      document.getElementById('badgeCountPolizas').textContent = polizasList.length;
+    }
+
+    // ---------------------------------------------------------
+    // 3. UTILIDADES NUMÉRICAS (ARITMÉTICA EN CENTAVOS) Y FECHAS
+    // ---------------------------------------------------------
+    function toCents(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return 0;
+      return Math.round(num * 100);
+    }
+
+    function fromCents(cents) {
+      return (cents / 100);
+    }
+
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount || 0);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function generateNextFolio(tipo, fechaISO) {
+      const parts = (fechaISO || getTodayISO()).split('-');
+      const month = parts[1] || '01';
+      const prefix = `${tipo}-${month}-`;
+
+      let maxSeq = 0;
+      polizasList.forEach(p => {
+        if (p.folio && p.folio.startsWith(prefix)) {
+          const numPart = parseInt(p.folio.replace(prefix, ''), 10);
+          if (!isNaN(numPart) && numPart > maxSeq) {
+            maxSeq = numPart;
+          }
+        }
+      });
+
+      const nextSeq = String(maxSeq + 1).padStart(4, '0');
+      return `${prefix}${nextSeq}`;
+    }
+
+    // ---------------------------------------------------------
+    // 4. NAVEGACIÓN ENTRE PESTAÑAS Y CONFIGURACIÓN EMPRESA
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      ['captura', 'historial', 'catalogo'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          btn.classList.add('border-[#C5A059]', 'text-[#DFBE7B]');
+          btn.classList.remove('border-transparent', 'text-[#9E97A8]');
+        } else {
+          btn.classList.remove('border-[#C5A059]', 'text-[#DFBE7B]');
+          btn.classList.add('border-transparent', 'text-[#9E97A8]');
+        }
+      });
+
+      if (tabName === 'historial') renderHistoryTable();
+      if (tabName === 'catalogo') renderCatalogTable();
+    }
+
+    function renderCompanyHeader() {
+      document.getElementById('headerCompanyName').textContent = companyInfo.nombre;
+      document.getElementById('headerCompanyRfc').textContent = companyInfo.rfc;
+      updatePolizasBadge();
+    }
+
+    function openCompanyModal() {
+      document.getElementById('modalCompanyName').value = companyInfo.nombre;
+      document.getElementById('modalCompanyRfc').value = companyInfo.rfc;
+      document.getElementById('companyModal').classList.remove('hidden');
+    }
+
+    function closeCompanyModal() {
+      document.getElementById('companyModal').classList.add('hidden');
+    }
+
+    function saveCompanySettings() {
+      const nombre = document.getElementById('modalCompanyName').value.trim();
+      const rfc = document.getElementById('modalCompanyRfc').value.trim().toUpperCase();
+      if (!nombre || !rfc) {
+        showToast('Completa la Razón Social y el RFC de la empresa.', 'error');
+        return;
+      }
+      companyInfo = { nombre, rfc };
+      localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(companyInfo));
+      renderCompanyHeader();
+      closeCompanyModal();
+      showToast('Datos de la entidad actualizados correctamente.', 'success');
+    }
+
+    // ---------------------------------------------------------
+    // 5. FORMULARIO DE CAPTURA DE PÓLIZA (BLOQUES A, B Y C)
+    // ---------------------------------------------------------
+    function initNewPolizaForm() {
+      editingPolizaId = null;
+      document.getElementById('formTitle').textContent = 'Captura de Nueva Póliza Contable';
+      document.getElementById('editingBadge').classList.add('hidden');
+
+      const today = getTodayISO();
+      document.getElementById('inputFecha').value = today;
+      document.getElementById('inputConcepto').value = '';
+      document.getElementById('inputBanco').value = '';
+      document.getElementById('inputCuentaBanco').value = '';
+      document.getElementById('inputRefPago').value = '';
+      document.getElementById('inputBeneficiario').value = '';
+
+      selectPolicyType('ING', true);
+
+      currentMovements = [
+        { cuentaCodigo: '', concepto: '', referencia: '', cargo: '', abono: '' },
+        { cuentaCodigo: '', concepto: '', referencia: '', cargo: '', abono: '' }
+      ];
+      renderMovementsTable();
+      recalculateTotals();
+    }
+
+    function resetForm() {
+      initNewPolizaForm();
+      showToast('Formulario limpiado y listo para una nueva póliza.', 'info');
+    }
+
+    function selectPolicyType(tipo, forceAutoFolio = true) {
+      currentPolicyType = tipo;
+      const info = POLICY_TYPES_INFO[tipo];
+
+      document.querySelectorAll('.type-card').forEach(card => {
+        const cardType = card.getAttribute('data-type');
+        const badge = card.querySelector('span');
+        if (cardType === tipo) {
+          card.classList.remove('border', 'border-[#C5A059]/25', 'bg-[#0F0D14]/80');
+          card.classList.add('border-2', 'border-[#C5A059]', 'bg-[#8B1E3F]/20', 'shadow-md');
+          badge.classList.remove('bg-[#2B1E3D]', 'border-[#C5A059]/30', 'text-[#B5AEBE]');
+          badge.classList.add('bg-[#8B1E3F]', 'border-[#C5A059]/60', 'text-[#DFBE7B]');
+        } else {
+          card.classList.remove('border-2', 'border-[#C5A059]', 'bg-[#8B1E3F]/20', 'shadow-md');
+          card.classList.add('border', 'border-[#C5A059]/25', 'bg-[#0F0D14]/80');
+          badge.classList.remove('bg-[#8B1E3F]', 'border-[#C5A059]/60', 'text-[#DFBE7B]');
+          badge.classList.add('bg-[#2B1E3D]', 'border-[#C5A059]/30', 'text-[#B5AEBE]');
+        }
+      });
+
+      document.getElementById('polizaTypeDesc').textContent = info.desc;
+
+      const bankSection = document.getElementById('bankDetailsSection');
+      if (info.hasBank) {
+        bankSection.classList.remove('hidden');
+      } else {
+        bankSection.classList.add('hidden');
+      }
+
+      const isCheque = tipo === 'CHQ';
+      document.getElementById('reqChequeStar').classList.toggle('hidden', !isCheque);
+      document.getElementById('reqBenefStar').classList.toggle('hidden', !isCheque);
+      document.getElementById('bankRequiredHint').textContent = isCheque
+        ? 'Obligatorio: No. de Cheque y Beneficiario nominativo'
+        : 'Aplica para pólizas con flujo de efectivo o bancos';
+
+      if (forceAutoFolio && !editingPolizaId) {
+        const fechaVal = document.getElementById('inputFecha').value || getTodayISO();
+        document.getElementById('inputFolio').value = generateNextFolio(tipo, fechaVal);
+      }
+    }
+
+    function onFechaChange() {
+      if (!editingPolizaId) {
+        const fechaVal = document.getElementById('inputFecha').value || getTodayISO();
+        document.getElementById('inputFolio').value = generateNextFolio(currentPolicyType, fechaVal);
+      }
+    }
+
+    function loadTemplate(tplName) {
+      editingPolizaId = null;
+      document.getElementById('editingBadge').classList.add('hidden');
+      const today = getTodayISO();
+      document.getElementById('inputFecha').value = today;
+
+      if (tplName === 'VENTA_CREDITO') {
+        selectPolicyType('DIA', true);
+        document.getElementById('inputConcepto').value = 'Venta de mercancía a crédito según Factura B-108';
+        document.getElementById('inputBanco').value = '';
+        document.getElementById('inputCuentaBanco').value = '';
+        document.getElementById('inputRefPago').value = '';
+        document.getElementById('inputBeneficiario').value = '';
+        currentMovements = [
+          { cuentaCodigo: '105.01', concepto: 'Cliente Comercializadora Norte', referencia: 'Fact. B-108', cargo: '23200.00', abono: '' },
+          { cuentaCodigo: '401.01', concepto: 'Ventas gravadas tasa 16%', referencia: 'Fact. B-108', cargo: '', abono: '20000.00' },
+          { cuentaCodigo: '209.01', concepto: 'IVA trasladado no cobrado', referencia: 'Fact. B-108', cargo: '', abono: '3200.00' }
+        ];
+      } else if (tplName === 'COBRO_FACTURA') {
+        selectPolicyType('ING', true);
+        document.getElementById('inputConcepto').value = 'Cobro de factura B-108 mediante transferencia bancaria';
+        document.getElementById('inputBanco').value = 'BBVA México';
+        document.getElementById('inputCuentaBanco').value = '012180001234567890';
+        document.getElementById('inputRefPago').value = 'SPEI-77410';
+        document.getElementById('inputBeneficiario').value = 'Comercializadora Norte S.A.';
+        currentMovements = [
+          { cuentaCodigo: '102.01', concepto: 'Ingreso a cuenta bancaria BBVA', referencia: 'SPEI-77410', cargo: '23200.00', abono: '' },
+          { cuentaCodigo: '105.01', concepto: 'Liquidación saldo cliente', referencia: 'Fact. B-108', cargo: '', abono: '23200.00' },
+          { cuentaCodigo: '209.01', concepto: 'Traspaso IVA pendiente', referencia: 'Fact. B-108', cargo: '3200.00', abono: '' },
+          { cuentaCodigo: '208.01', concepto: 'IVA trasladado efectivamente cobrado', referencia: 'Fact. B-108', cargo: '', abono: '3200.00' }
+        ];
+      } else if (tplName === 'PAGO_PROVEEDOR') {
+        selectPolicyType('EGR', true);
+        document.getElementById('inputConcepto').value = 'Pago a proveedor Insumos Industriales Factura P-892';
+        document.getElementById('inputBanco').value = 'Santander';
+        document.getElementById('inputCuentaBanco').value = '014180655012349876';
+        document.getElementById('inputRefPago').value = 'TRF-30291';
+        document.getElementById('inputBeneficiario').value = 'Insumos Industriales S.A. de C.V.';
+        currentMovements = [
+          { cuentaCodigo: '201.01', concepto: 'Liquidación pasivo proveedor', referencia: 'Fact. P-892', cargo: '11600.00', abono: '' },
+          { cuentaCodigo: '102.01', concepto: 'Salida transferencia bancaria', referencia: 'TRF-30291', cargo: '', abono: '11600.00' },
+          { cuentaCodigo: '118.01', concepto: 'IVA acreditable pagado', referencia: 'Fact. P-892', cargo: '1600.00', abono: '' },
+          { cuentaCodigo: '119.01', concepto: 'Cancelación IVA pendiente acreditar', referencia: 'Fact. P-892', cargo: '', abono: '1600.00' }
+        ];
+      }
+
+      renderMovementsTable();
+      recalculateTotals();
+      showToast('Plantilla cargada. Revisa los importes y presiona "Validar y Aplicar Póliza".', 'info');
+    }
+
+    // ---------------------------------------------------------
+    // 6. TABLA DINÁMICA DE MOVIMIENTOS Y EXCLUSIVIDAD CARGO/ABONO
+    // ---------------------------------------------------------
+    function renderMovementsTable() {
+      const tbody = document.getElementById('movementsTableBody');
+      tbody.innerHTML = '';
+
+      currentMovements.forEach((mov, index) => {
+        const tr = document.createElement('tr');
+        tr.className = `${index % 2 === 0 ? 'bg-[#14121A]/60' : 'bg-[#1B1823]/40'} hover:bg-[#2B1E3D]/35 transition`;
+
+        let accountOptions = `<option value="">-- Seleccionar cuenta de detalle --</option>`;
+        accountsCatalog.forEach(acc => {
+          const selected = acc.codigo === mov.cuentaCodigo ? 'selected' : '';
+          accountOptions += `<option value="${acc.codigo}" ${selected}>${acc.codigo} - ${acc.nombre}</option>`;
+        });
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-center font-mono text-xs font-semibold text-[#C5A059]">${index + 1}</td>
+          <td class="py-2.5 px-3">
+            <select onchange="updateMovementField(${index}, 'cuentaCodigo', this.value)" class="gothic-input w-full rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              ${accountOptions}
+            </select>
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="text" value="${escapeHtml(mov.concepto)}" oninput="updateMovementField(${index}, 'concepto', this.value)" placeholder="Hereda concepto general..." class="gothic-input w-full rounded-lg px-2.5 py-1.5 text-xs" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="text" value="${escapeHtml(mov.referencia)}" oninput="updateMovementField(${index}, 'referencia', this.value)" placeholder="Fact. / UUID" class="gothic-input w-full rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" step="0.01" min="0" id="cargo-${index}" value="${mov.cargo}" oninput="handleAmountInput(${index}, 'cargo', this.value)" onblur="formatRowAmount(${index}, 'cargo')" placeholder="0.00" class="gothic-input w-full rounded-lg px-2.5 py-1.5 text-xs text-right tabular-nums font-semibold text-[#F3EFEA]" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" step="0.01" min="0" id="abono-${index}" value="${mov.abono}" oninput="handleAmountInput(${index}, 'abono', this.value)" onblur="formatRowAmount(${index}, 'abono')" placeholder="0.00" class="gothic-input w-full rounded-lg px-2.5 py-1.5 text-xs text-right tabular-nums font-semibold text-[#F3EFEA]" />
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <button type="button" onclick="removeMovementRow(${index})" title="Eliminar partida" class="p-1.5 rounded-lg text-[#8E8799] hover:text-[#F43F5E] hover:bg-[#8B1E3F]/30 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addMovementRow() {
+      currentMovements.push({ cuentaCodigo: '', concepto: '', referencia: '', cargo: '', abono: '' });
+      renderMovementsTable();
+      recalculateTotals();
+    }
+
+    function removeMovementRow(index) {
+      if (currentMovements.length <= 1) {
+        showToast('La póliza debe mantener al menos una fila de captura.', 'warning');
+        return;
+      }
+      currentMovements.splice(index, 1);
+      renderMovementsTable();
+      recalculateTotals();
+    }
+
+    function updateMovementField(index, field, value) {
+      currentMovements[index][field] = value;
+    }
+
+    function handleAmountInput(index, side, rawValue) {
+      let numVal = parseFloat(rawValue);
+      if (numVal < 0) {
+        numVal = 0;
+        document.getElementById(`${side}-${index}`).value = '0.00';
+      }
+
+      currentMovements[index][side] = rawValue;
+
+      if (!isNaN(numVal) && numVal > 0) {
+        const oppositeSide = side === 'cargo' ? 'abono' : 'cargo';
+        currentMovements[index][oppositeSide] = '';
+        const oppositeInput = document.getElementById(`${oppositeSide}-${index}`);
+        if (oppositeInput) oppositeInput.value = '';
+      }
+
+      recalculateTotals();
+    }
+
+    function formatRowAmount(index, side) {
+      const val = parseFloat(currentMovements[index][side]);
+      const inputEl = document.getElementById(`${side}-${index}`);
+      if (!isNaN(val) && val > 0) {
+        const formatted = val.toFixed(2);
+        currentMovements[index][side] = formatted;
+        if (inputEl) inputEl.value = formatted;
+      } else {
+        currentMovements[index][side] = '';
+        if (inputEl) inputEl.value = '';
+      }
+      recalculateTotals();
+    }
+
+    function recalculateTotals() {
+      let totalDebeCents = 0;
+      let totalHaberCents = 0;
+
+      currentMovements.forEach(m => {
+        totalDebeCents += toCents(m.cargo);
+        totalHaberCents += toCents(m.abono);
+      });
+
+      const diffCents = Math.abs(totalDebeCents - totalHaberCents);
+
+      document.getElementById('summaryDebe').textContent = formatCurrency(fromCents(totalDebeCents));
+      document.getElementById('summaryHaber').textContent = formatCurrency(fromCents(totalHaberCents));
+      document.getElementById('summaryDiff').textContent = formatCurrency(fromCents(diffCents));
+
+      const statusCard = document.getElementById('balanceStatusCard');
+      const statusText = document.getElementById('balanceStatusText');
+      const statusSub = document.getElementById('balanceStatusSub');
+
+      if (totalDebeCents === 0 && totalHaberCents === 0) {
+        statusCard.className = 'rounded-xl p-4 border border-[#C5A059]/50 bg-[#C5A059]/10 flex flex-col justify-center';
+        statusText.className = 'text-sm font-bold text-[#DFBE7B] mt-1';
+        statusText.textContent = 'SIN IMPORTES';
+        statusSub.className = 'text-xs text-[#9E97A8] mt-0.5';
+        statusSub.textContent = 'Capture cargos y abonos';
+      } else if (diffCents === 0 && totalDebeCents > 0) {
+        statusCard.className = 'rounded-xl p-4 border-2 border-[#34A87F] bg-[#1E6B52]/25 flex flex-col justify-center shadow-inner';
+        statusText.className = 'text-sm font-bold text-[#6EE7B7] mt-1';
+        statusText.textContent = 'CUADRADA (Partida Doble)';
+        statusSub.className = 'text-xs text-[#A7F3D0] mt-0.5';
+        statusSub.textContent = 'Sumas iguales verificadas';
+      } else {
+        statusCard.className = 'rounded-xl p-4 border-2 border-[#B82952] bg-[#8B1E3F]/30 flex flex-col justify-center shadow-inner';
+        statusText.className = 'text-sm font-bold text-[#FDA4AF] mt-1';
+        statusText.textContent = 'DESCUADRADA';
+        statusSub.className = 'text-xs text-[#FECDD3] mt-0.5 tabular-nums';
+        statusSub.textContent = `Diferencia de ${formatCurrency(fromCents(diffCents))}`;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 7. VALIDACIÓN CONTABLE Y GUARDADO (APLICADA / BORRADOR)
+    // ---------------------------------------------------------
+    function savePoliza(targetStatus) {
+      const folio = document.getElementById('inputFolio').value.trim();
+      const fecha = document.getElementById('inputFecha').value;
+      const conceptoGeneral = document.getElementById('inputConcepto').value.trim();
+      const banco = document.getElementById('inputBanco').value.trim();
+      const cuentaBanco = document.getElementById('inputCuentaBanco').value.trim();
+      const referenciaPago = document.getElementById('inputRefPago').value.trim();
+      const beneficiario = document.getElementById('inputBeneficiario').value.trim();
+      const elaboro = document.getElementById('inputElaboro').value.trim() || 'Auxiliar Contable';
+      const reviso = document.getElementById('inputReviso').value.trim() || 'Contador General';
+      const autorizo = document.getElementById('inputAutorizo').value.trim() || 'Gerencia';
+
+      if (!folio || !fecha) {
+        showToast('El Folio y la Fecha de operación son obligatorios.', 'error');
+        return;
+      }
+
+      const duplicateFolio = polizasList.find(p => p.folio.toLowerCase() === folio.toLowerCase() && p.id !== editingPolizaId);
+      if (duplicateFolio) {
+        showToast(`El folio "${folio}" ya existe en el archivo. Usa un folio único.`, 'error');
+        return;
+      }
+
+      const cleanedMovements = [];
+      let totalDebeCents = 0;
+      let totalHaberCents = 0;
+
+      for (let i = 0; i < currentMovements.length; i++) {
+        const m = currentMovements[i];
+        const cargoCents = toCents(m.cargo);
+        const abonoCents = toCents(m.abono);
+
+        if (!m.cuentaCodigo && cargoCents === 0 && abonoCents === 0) {
+          continue;
+        }
+
+        const accountObj = accountsCatalog.find(a => a.codigo === m.cuentaCodigo);
+
+        if (targetStatus === 'APLICADA') {
+          if (!accountObj) {
+            showToast(`Partida #${i + 1}: Debes seleccionar una cuenta contable válida.`, 'error');
+            return;
+          }
+          if (cargoCents === 0 && abonoCents === 0) {
+            showToast(`Partida #${i + 1} (${accountObj.codigo}): El importe en Cargo o Abono debe ser mayor a $0.00.`, 'error');
+            return;
+          }
+          if (cargoCents > 0 && abonoCents > 0) {
+            showToast(`Partida #${i + 1}: No puede tener Cargo y Abono simultáneamente.`, 'error');
+            return;
+          }
+        }
+
+        totalDebeCents += cargoCents;
+        totalHaberCents += abonoCents;
+
+        cleanedMovements.push({
+          cuentaCodigo: accountObj ? accountObj.codigo : '',
+          cuentaNombre: accountObj ? accountObj.nombre : 'Sin cuenta asignada',
+          concepto: m.concepto.trim() || conceptoGeneral,
+          referencia: m.referencia.trim(),
+          cargo: fromCents(cargoCents),
+          abono: fromCents(abonoCents)
+        });
+      }
+
+      if (targetStatus === 'APLICADA') {
+        if (!conceptoGeneral) {
+          showToast('Regla Contable: El Concepto General de la póliza es obligatorio.', 'error');
+          return;
+        }
+
+        if (cleanedMovements.length < 2) {
+          showToast('Regla Contable: Toda póliza aplicada requiere al menos 2 partidas (un cargo y un abono).', 'error');
+          return;
+        }
+
+        if (totalDebeCents <= 0 || totalDebeCents !== totalHaberCents) {
+          const diff = formatCurrency(fromCents(Math.abs(totalDebeCents - totalHaberCents)));
+          showToast(`Póliza Descuadrada: Total Debe (${formatCurrency(fromCents(totalDebeCents))}) no coincide con Total Haber (${formatCurrency(fromCents(totalHaberCents))}). Diferencia: ${diff}.`, 'error');
+          return;
+        }
+
+        if (currentPolicyType === 'ING') {
+          const hasCashOrBankDebit = cleanedMovements.some(
+            m => (m.cuentaCodigo.startsWith('101.') || m.cuentaCodigo.startsWith('102.')) && toCents(m.cargo) > 0
+          );
+          if (!hasCashOrBankDebit) {
+            showToast('Coherencia de Ingresos (ING): Debe existir al menos un CARGO a cuentas de Caja (101.*) o Bancos (102.*).', 'error');
+            return;
+          }
+        }
+
+        if (currentPolicyType === 'EGR' || currentPolicyType === 'CHQ') {
+          const hasCashOrBankCredit = cleanedMovements.some(
+            m => (m.cuentaCodigo.startsWith('101.') || m.cuentaCodigo.startsWith('102.')) && toCents(m.abono) > 0
+          );
+          if (!hasCashOrBankCredit) {
+            showToast(`Coherencia de ${currentPolicyType === 'CHQ' ? 'Cheque' : 'Egresos'}: Debe existir al menos un ABONO a cuentas de Caja (101.*) o Bancos (102.*).`, 'error');
+            return;
+          }
+        }
+
+        if (currentPolicyType === 'CHQ') {
+          if (!beneficiario || !referenciaPago) {
+            showToast('Póliza de Cheque (CHQ): Es obligatorio capturar el Nombre del Beneficiario y el Número de Cheque.', 'error');
+            return;
+          }
+        }
+      } else {
+        if (!conceptoGeneral && cleanedMovements.length === 0) {
+          showToast('Para guardar un borrador ingresa al menos el concepto general o una partida.', 'warning');
+          return;
+        }
+      }
+
+      const policyRecord = {
+        id: editingPolizaId || `POL-${Date.now()}`,
+        folio,
+        tipo: currentPolicyType,
+        fecha,
+        conceptoGeneral: conceptoGeneral || '(Borrador sin concepto)',
+        banco: POLICY_TYPES_INFO[currentPolicyType].hasBank ? banco : '',
+        cuentaBanco: POLICY_TYPES_INFO[currentPolicyType].hasBank ? cuentaBanco : '',
+        referenciaPago: POLICY_TYPES_INFO[currentPolicyType].hasBank ? referenciaPago : '',
+        beneficiario: POLICY_TYPES_INFO[currentPolicyType].hasBank ? beneficiario : '',
+        estatus: targetStatus,
+        elaboro,
+        reviso,
+        autorizo,
+        fechaRegistro: new Date().toISOString(),
+        movimientos: cleanedMovements
+      };
+
+      if (editingPolizaId) {
+        const idx = polizasList.findIndex(p => p.id === editingPolizaId);
+        if (idx !== -1) polizasList[idx] = policyRecord;
+      } else {
+        polizasList.unshift(policyRecord);
+      }
+
+      persistPolizas();
+      initNewPolizaForm();
+
+      if (targetStatus === 'APLICADA') {
+        showToast(`Póliza ${policyRecord.folio} validada y aplicada con éxito.`, 'success');
+        openPrintModal(policyRecord.id);
+      } else {
+        showToast(`Póliza ${policyRecord.folio} guardada como BORRADOR.`, 'info');
+        switchTab('historial');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 8. HISTORIAL DE PÓLIZAS, EDICIÓN DE BORRADORES Y CANCELACIÓN
+    // ---------------------------------------------------------
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filterType').value;
+      const statusFilter = document.getElementById('filterStatus').value;
+
+      const filtered = polizasList.filter(p => {
+        const matchesSearch = !search ||
+          p.folio.toLowerCase().includes(search) ||
+          p.conceptoGeneral.toLowerCase().includes(search) ||
+          (p.beneficiario && p.beneficiario.toLowerCase().includes(search));
+        const matchesType = typeFilter === 'ALL' || p.tipo === typeFilter;
+        const matchesStatus = statusFilter === 'ALL' || p.estatus === statusFilter;
+        return matchesSearch && matchesType && matchesStatus;
+      });
+
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-12 text-center text-[#8E8799] text-sm">
+              No se encontraron pólizas registradas bajo los criterios actuales.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach((p, idx) => {
+        let debeCents = 0;
+        let haberCents = 0;
+        p.movimientos.forEach(m => {
+          debeCents += toCents(m.cargo);
+          haberCents += toCents(m.abono);
+        });
+
+        let statusBadge = '';
+        if (p.estatus === 'APLICADA') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1E6B52]/35 border border-[#34A87F]/60 text-[#6EE7B7] tracking-wide">APLICADA</span>`;
+        } else if (p.estatus === 'BORRADOR') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#C5A059]/20 border border-[#C5A059]/60 text-[#DFBE7B] tracking-wide">BORRADOR</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#8B1E3F]/35 border border-[#B82952]/60 text-[#FDA4AF] tracking-wide">CANCELADA</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = `${idx % 2 === 0 ? 'bg-[#14121A]/60' : 'bg-[#1B1823]/40'} hover:bg-[#2B1E3D]/40 transition ${p.estatus === 'CANCELADA' ? 'opacity-60' : ''}`;
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-mono font-bold text-[#DFBE7B] text-xs whitespace-nowrap">${escapeHtml(p.folio)}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#2B1E3D] border border-[#C5A059]/40 text-[#DFBE7B] font-mono text-xs font-bold">${p.tipo}</span>
+          </td>
+          <td class="py-3.5 px-4 text-xs text-[#B5AEBE] whitespace-nowrap">${p.fecha}</td>
+          <td class="py-3.5 px-4 text-xs text-[#E8E4DF] max-w-xs truncate" title="${escapeHtml(p.conceptoGeneral)}">${escapeHtml(p.conceptoGeneral)}</td>
+          <td class="py-3.5 px-4 text-right tabular-nums text-xs font-semibold text-[#F3EFEA]">${formatCurrency(fromCents(debeCents))}</td>
+          <td class="py-3.5 px-4 text-right tabular-nums text-xs font-semibold text-[#F3EFEA]">${formatCurrency(fromCents(haberCents))}</td>
+          <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="openPrintModal('${p.id}')" title="Ver Formato Oficial / Imprimir" class="px-2.5 py-1.5 rounded-lg bg-[#2B1E3D] hover:bg-[#4A3563] border border-[#C5A059]/45 text-[#DFBE7B] text-xs font-medium transition">
+                Formato / Imprimir
+              </button>
+              ${p.estatus === 'BORRADOR' ? `
+                <button onclick="editDraftPoliza('${p.id}')" title="Continuar editando borrador" class="px-2.5 py-1.5 rounded-lg bg-[#C5A059]/25 hover:bg-[#C5A059]/40 border border-[#C5A059] text-[#DFBE7B] text-xs font-medium transition">
+                  Editar
+                </button>
+              ` : ''}
+              ${p.estatus !== 'CANCELADA' ? `
+                <button onclick="cancelPoliza('${p.id}')" title="Cancelar póliza (mantiene auditoría)" class="px-2.5 py-1.5 rounded-lg bg-[#8B1E3F]/25 hover:bg-[#8B1E3F]/50 border border-[#B82952]/50 text-[#FDA4AF] text-xs font-medium transition">
+                  Cancelar
+                </button>
+              ` : ''}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editDraftPoliza(id) {
+      const poliza = polizasList.find(p => p.id === id);
+      if (!poliza) return;
+
+      editingPolizaId = poliza.id;
+      document.getElementById('formTitle').textContent = `Editando Póliza Borrador (${poliza.folio})`;
+      document.getElementById('editingBadge').classList.remove('hidden');
+
+      selectPolicyType(poliza.tipo, false);
+      document.getElementById('inputFolio').value = poliza.folio;
+      document.getElementById('inputFecha').value = poliza.fecha;
+      document.getElementById('inputConcepto').value = poliza.conceptoGeneral === '(Borrador sin concepto)' ? '' : poliza.conceptoGeneral;
+      document.getElementById('inputBanco').value = poliza.banco || '';
+      document.getElementById('inputCuentaBanco').value = poliza.cuentaBanco || '';
+      document.getElementById('inputRefPago').value = poliza.referenciaPago || '';
+      document.getElementById('inputBeneficiario').value = poliza.beneficiario || '';
+      document.getElementById('inputElaboro').value = poliza.elaboro || 'Auxiliar Contable';
+      document.getElementById('inputReviso').value = poliza.reviso || 'Contador General';
+      document.getElementById('inputAutorizo').value = poliza.autorizo || 'Gerencia Administrativa';
+
+      currentMovements = poliza.movimientos.map(m => ({
+        cuentaCodigo: m.cuentaCodigo,
+        concepto: m.concepto,
+        referencia: m.referencia,
+        cargo: m.cargo > 0 ? m.cargo.toFixed(2) : '',
+        abono: m.abono > 0 ? m.abono.toFixed(2) : ''
+      }));
+
+      if (currentMovements.length < 2) {
+        while (currentMovements.length < 2) {
+          currentMovements.push({ cuentaCodigo: '', concepto: '', referencia: '', cargo: '', abono: '' });
+        }
+      }
+
+      renderMovementsTable();
+      recalculateTotals();
+      switchTab('captura');
+      showToast(`Borrador ${poliza.folio} cargado para edición.`, 'info');
+    }
+
+    function cancelPoliza(id) {
+      const poliza = polizasList.find(p => p.id === id);
+      if (!poliza) return;
+      poliza.estatus = 'CANCELADA';
+      persistPolizas();
+      renderHistoryTable();
+      showToast(`La póliza ${poliza.folio} ha sido marcada como CANCELADA (registro conservado por auditoría).`, 'warning');
+    }
+
+    // ---------------------------------------------------------
+    // 9. MODAL DE VISTA PREVIA OFICIAL E IMPRESIÓN (PERGAMINO)
+    // ---------------------------------------------------------
+    function openPrintModal(id) {
+      const p = polizasList.find(item => item.id === id);
+      if (!p) return;
+
+      const typeInfo = POLICY_TYPES_INFO[p.tipo] || { name: p.tipo, hasBank: false };
+      let totalDebeCents = 0;
+      let totalHaberCents = 0;
+
+      const rowsHtml = p.movimientos.map((m, idx) => {
+        totalDebeCents += toCents(m.cargo);
+        totalHaberCents += toCents(m.abono);
+        return `
+          <tr class="border-b border-stone-300 text-xs">
+            <td class="py-2 px-2.5 text-center font-mono text-stone-500">${idx + 1}</td>
+            <td class="py-2 px-2.5 font-mono font-semibold text-stone-900">${escapeHtml(m.cuentaCodigo)}</td>
+            <td class="py-2 px-2.5 font-medium text-stone-900">
+              ${escapeHtml(m.cuentaNombre)}
+              ${m.concepto && m.concepto !== p.conceptoGeneral ? `<div class="text-[11px] text-stone-500">${escapeHtml(m.concepto)}</div>` : ''}
+            </td>
+            <td class="py-2 px-2.5 font-mono text-[11px] text-stone-600">${escapeHtml(m.referencia || '-')}</td>
+            <td class="py-2 px-2.5 text-right tabular-nums font-medium">${m.cargo > 0 ? formatCurrency(m.cargo) : '$ 0.00'}</td>
+            <td class="py-2 px-2.5 text-right tabular-nums font-medium">${m.abono > 0 ? formatCurrency(m.abono) : '$ 0.00'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const bankBlockHtml = typeInfo.hasBank && (p.banco || p.cuentaBanco || p.referenciaPago || p.beneficiario)
+        ? `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-stone-100/90 border border-stone-300 rounded-lg p-3 text-xs">
+            <div><span class="text-stone-500 block text-[10px] uppercase font-bold">Banco</span><span class="font-semibold">${escapeHtml(p.banco || 'N/A')}</span></div>
+            <div><span class="text-stone-500 block text-[10px] uppercase font-bold">Cuenta / CLABE</span><span class="font-mono font-semibold">${escapeHtml(p.cuentaBanco || 'N/A')}</span></div>
+            <div><span class="text-stone-500 block text-[10px] uppercase font-bold">Ref. / No. Cheque</span><span class="font-mono font-semibold">${escapeHtml(p.referenciaPago || 'N/A')}</span></div>
+            <div><span class="text-stone-500 block text-[10px] uppercase font-bold">Beneficiario / Tercero</span><span class="font-semibold">${escapeHtml(p.beneficiario || 'N/A')}</span></div>
+          </div>
+        `
+        : '';
+
+      const statusStamp = p.estatus === 'CANCELADA'
+        ? `<div class="border-2 border-rose-700 text-rose-700 font-black px-3 py-1 rounded text-xs uppercase tracking-widest">CANCELADA</div>`
+        : p.estatus === 'BORRADOR'
+        ? `<div class="border-2 border-amber-700 text-amber-700 font-black px-3 py-1 rounded text-xs uppercase tracking-widest">BORRADOR</div>`
+        : `<div class="border-2 border-emerald-800 text-emerald-800 font-black px-3 py-1 rounded text-xs uppercase tracking-widest">APLICADA</div>`;
+
+      document.getElementById('officialPolizaContent').innerHTML = `
+        <!-- Encabezado Formal de la Póliza -->
+        <div class="border-2 border-stone-800 rounded-xl overflow-hidden">
+          <div class="bg-stone-900 text-[#FAF7F0] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b-2 border-[#C5A059]">
+            <div>
+              <h2 class="font-gothic text-base font-bold tracking-wider uppercase text-[#DFBE7B]">${escapeHtml(companyInfo.nombre)}</h2>
+              <p class="text-xs font-mono text-stone-300">RFC: ${escapeHtml(companyInfo.rfc)}</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <div class="font-gothic text-sm font-bold uppercase tracking-wider text-[#DFBE7B]">${typeInfo.name}</div>
+              <div class="text-xs font-mono">Folio: <strong class="text-white text-sm">${escapeHtml(p.folio)}</strong> &bull; Fecha: <strong>${p.fecha}</strong></div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-white space-y-3">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Concepto General de la Operación</span>
+                <p class="text-sm font-semibold text-stone-900 mt-0.5">${escapeHtml(p.conceptoGeneral)}</p>
+              </div>
+              ${statusStamp}
+            </div>
+            ${bankBlockHtml}
+          </div>
+        </div>
+
+        <!-- Tabla Oficial de Asientos -->
+        <div class="border border-stone-400 rounded-xl overflow-hidden bg-white">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-stone-200 border-b border-stone-400 text-[11px] font-bold text-stone-800 uppercase">
+                <th class="py-2.5 px-2.5 w-10 text-center">#</th>
+                <th class="py-2.5 px-2.5 w-24">Cuenta</th>
+                <th class="py-2.5 px-2.5">Nombre de la Cuenta / Concepto</th>
+                <th class="py-2.5 px-2.5 w-28">Referencia</th>
+                <th class="py-2.5 px-2.5 w-32 text-right">Debe ($)</th>
+                <th class="py-2.5 px-2.5 w-32 text-right">Haber ($)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+            <tfoot>
+              <tr class="bg-stone-100 font-bold text-xs border-t-2 border-stone-800">
+                <td colspan="4" class="py-3 px-3 text-right uppercase tracking-wider text-stone-800">Sumas Iguales:</td>
+                <td class="py-3 px-2.5 text-right tabular-nums text-sm text-stone-900">${formatCurrency(fromCents(totalDebeCents))}</td>
+                <td class="py-3 px-2.5 text-right tabular-nums text-sm text-stone-900">${formatCurrency(fromCents(totalHaberCents))}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Bloque de Firmas y Auditoría -->
+        <div class="grid grid-cols-3 gap-4 pt-6">
+          <div class="border border-stone-400 bg-white rounded-xl p-3 text-center">
+            <div class="h-10 border-b border-stone-400 mb-2"></div>
+            <div class="text-xs font-bold text-stone-900">${escapeHtml(p.elaboro)}</div>
+            <div class="text-[10px] uppercase tracking-wider text-stone-500">Elaboró</div>
+          </div>
+          <div class="border border-stone-400 bg-white rounded-xl p-3 text-center">
+            <div class="h-10 border-b border-stone-400 mb-2"></div>
+            <div class="text-xs font-bold text-stone-900">${escapeHtml(p.reviso)}</div>
+            <div class="text-[10px] uppercase tracking-wider text-stone-500">Revisó</div>
+          </div>
+          <div class="border border-stone-400 bg-white rounded-xl p-3 text-center">
+            <div class="h-10 border-b border-stone-400 mb-2"></div>
+            <div class="text-xs font-bold text-stone-900">${escapeHtml(p.autorizo)}</div>
+            <div class="text-[10px] uppercase tracking-wider text-stone-500">Autorizó</div>
+          </div>
+        </div>
+
+        <div class="text-[10px] text-stone-500 flex justify-between pt-2">
+          <span>Documento generado por Sistema de Registro de Pólizas Contables</span>
+          <span>ID Auditoría: ${p.id}</span>
+        </div>
+      `;
+
+      document.getElementById('printModalContainer').classList.remove('hidden');
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModalContainer').classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 10. CATÁLOGO DE CUENTAS (RENDER Y ALTA)
+    // ---------------------------------------------------------
+    function renderCatalogTable() {
+      const tbody = document.getElementById('catalogTableBody');
+      const query = document.getElementById('catalogSearch').value.trim().toLowerCase();
+
+      const filtered = accountsCatalog.filter(acc =>
+        acc.codigo.toLowerCase().includes(query) ||
+        acc.nombre.toLowerCase().includes(query) ||
+        acc.tipo.toLowerCase().includes(query)
+      );
+
+      tbody.innerHTML = '';
+      filtered.forEach((acc, idx) => {
+        const badgeColor = {
+          ACTIVO: 'bg-[#1E6B52]/30 border border-[#34A87F]/50 text-[#6EE7B7]',
+          PASIVO: 'bg-[#8B1E3F]/30 border border-[#B82952]/50 text-[#FDA4AF]',
+          CAPITAL: 'bg-[#4A3563]/45 border border-[#C5A059]/45 text-[#DFBE7B]',
+          INGRESO: 'bg-[#C5A059]/20 border border-[#C5A059]/50 text-[#DFBE7B]',
+          EGRESO: 'bg-[#2B1E3D] border border-[#8E8799]/40 text-[#D4CEE0]'
+        }[acc.tipo] || 'bg-[#1B1823] text-[#B5AEBE]';
+
+        const tr = document.createElement('tr');
+        tr.className = `${idx % 2 === 0 ? 'bg-[#14121A]/60' : 'bg-[#1B1823]/40'} hover:bg-[#2B1E3D]/35 transition`;
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-bold text-xs text-[#DFBE7B]">${escapeHtml(acc.codigo)}</td>
+          <td class="py-3 px-4 text-xs font-medium text-[#E8E4DF]">${escapeHtml(acc.nombre)}</td>
+          <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider ${badgeColor}">${acc.tipo}</span></td>
+          <td class="py-3 px-4 text-xs text-[#9E97A8]">${acc.naturaleza}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function autoSetNature() {
+      const tipo = document.getElementById('accTipo').value;
+      const natSelect = document.getElementById('accNaturaleza');
+      natSelect.value = (tipo === 'ACTIVO' || tipo === 'EGRESO') ? 'DEUDORA' : 'ACREEDORA';
+    }
+
+    function addNewAccount(event) {
+      event.preventDefault();
+      const codigo = document.getElementById('accCodigo').value.trim();
+      const nombre = document.getElementById('accNombre').value.trim();
+      const tipo = document.getElementById('accTipo').value;
+      const naturaleza = document.getElementById('accNaturaleza').value;
+
+      if (!codigo || !nombre) return;
+
+      const exists = accountsCatalog.some(a => a.codigo.toLowerCase() === codigo.toLowerCase());
+      if (exists) {
+        showToast(`El código contable "${codigo}" ya está registrado en el catálogo.`, 'error');
+        return;
+      }
+
+      accountsCatalog.push({ codigo, nombre, tipo, naturaleza });
+      accountsCatalog.sort((a, b) => a.codigo.localeCompare(b.codigo));
+      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accountsCatalog));
+
+      document.getElementById('accCodigo').value = '';
+      document.getElementById('accNombre').value = '';
+      renderCatalogTable();
+      renderMovementsTable();
+      showToast(`Cuenta ${codigo} - ${nombre} agregada al catálogo.`, 'success');
+    }
+
+    // ---------------------------------------------------------
+    // 11. EXPORTACIÓN DE DATOS (CSV Y JSON)
+    // ---------------------------------------------------------
+    function exportJSON() {
+      const payload = {
+        empresa: companyInfo,
+        fechaExportacion: new Date().toISOString(),
+        totalPolizas: polizasList.length,
+        polizas: polizasList
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `respaldo_polizas_${getTodayISO()}.json`);
+      showToast('Respaldo JSON descargado correctamente.', 'success');
+    }
+
+    function exportCSV() {
+      const headers = ['Folio', 'Tipo', 'Fecha', 'Estatus', 'Concepto_General', 'Partida', 'Cuenta_Codigo', 'Cuenta_Nombre', 'Referencia', 'Debe', 'Haber'];
+      const rows = [headers.join(',')];
+
+      polizasList.forEach(p => {
+        p.movimientos.forEach((m, idx) => {
+          const line = [
+            `"${p.folio}"`,
+            `"${p.tipo}"`,
+            `"${p.fecha}"`,
+            `"${p.estatus}"`,
+            `"${p.conceptoGeneral.replace(/"/g, '""')}"`,
+            idx + 1,
+            `"${m.cuentaCodigo}"`,
+            `"${m.cuentaNombre.replace(/"/g, '""')}"`,
+            `"${(m.referencia || '').replace(/"/g, '""')}"`,
+            m.cargo.toFixed(2),
+            m.abono.toFixed(2)
+          ];
+          rows.push(line.join(','));
+        });
+      });
+
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `polizas_contables_${getTodayISO()}.csv`);
+      showToast('Archivo CSV exportado para Excel.', 'success');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------------------------------------------------------
+    // 12. SISTEMA DE NOTIFICACIONES VISUALES (SIN alert())
+    // ---------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-[#102921] text-[#A7F3D0] border-[#34A87F]',
+        error: 'bg-[#2E0D18] text-[#FECDD3] border-[#B82952]',
+        warning: 'bg-[#292011] text-[#FDE68A] border-[#C5A059]',
+        info: 'bg-[#1B1823] text-[#DFBE7B] border-[#C5A059]/60'
+      }[type] || 'bg-[#1B1823] text-[#E8E4DF] border-[#C5A059]/50';
+
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 shadow-2xl text-xs font-medium flex items-start justify-between gap-3 transition-all ${styles}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100 font-bold">✕</button>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 5500);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
